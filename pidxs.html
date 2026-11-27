@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>PIXORA — حوّل أفكارك إلى مواقع إلكترونية</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#FFFFFF; --side:#F7F7F7; --card:#FFFFFF; --sub:#F7F7F7; --hov:#EFEFEF;
+      --brd:#E5E5E5; --txt:#111111; --mut:#777777; --pri:#111111; --pri-t:#FFFFFF;
+      --sh:0 4px 16px rgba(17,17,17,.05); --ok-bg:#ECFDF3; --ok:#067647; --err:#D92D20;
+      --br-top:#F1F2F4; --br-tab:#FFFFFF; --br-url:#E4E6EA;
+      --font:'IBM Plex Sans Arabic','Inter',sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg:#111111; --side:#161616; --card:#1A1A1A; --sub:#222222; --hov:#2A2A2A;
+      --brd:#2C2C2C; --txt:#FFFFFF; --mut:#9E9E9E; --pri:#FFFFFF; --pri-t:#111111;
+      --sh:0 4px 16px rgba(0,0,0,.35); --ok-bg:rgba(16,185,129,.15); --ok:#6EE7B7; --err:#F97066;
+      --br-top:#1C1D20; --br-tab:#27292E; --br-url:#141518;
+    }
+    *{box-sizing:border-box}
+    html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
+    body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.6 var(--font);transition:.2s}
+    button,input,textarea,a{font:inherit;color:inherit;touch-action:manipulation} button{cursor:pointer} img{display:block;max-width:100%}
+
+    .shell{display:flex;min-height:100vh;min-height:100dvh;width:100%;max-width:100%;overflow-x:hidden}
+    .shell.imm .side,.shell.imm .mob-bar{display:none}
+    .side{width:260px;flex-shrink:0;background:var(--side);border-left:1px solid var(--brd);display:flex;flex-direction:column;height:100vh;height:100dvh;position:sticky;top:0;z-index:40;transition:transform .25s ease,visibility .25s ease}
+    .side-top{padding:16px;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:inline-flex;align-items:center;gap:9px;background:none;border:none;padding:0;font-family:'Inter',sans-serif;font-weight:700;letter-spacing:.08em}
+    .logo-mark{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+    .logo-mark.lg{width:56px;height:56px}
+    .side-pad{padding:0 12px 12px}
+    .nav{display:flex;flex-direction:column;gap:4px;padding:0 12px}
+    .nav-btn{width:100%;display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:8px;border:1px solid transparent;background:none;color:var(--mut);font-size:14px;text-align:right;transition:.15s}
+    .nav-btn:hover{background:var(--hov);color:var(--txt)}
+    .nav-btn.act{background:var(--card);color:var(--txt);border-color:var(--brd)}
+    .side-foot{margin-top:auto;padding:12px;border-top:1px solid var(--brd);display:flex;flex-direction:column;gap:6px}
+
+    .main-wrap{flex:1;min-width:0;max-width:100%;display:flex;flex-direction:column}
+    .mob-bar{display:none;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--brd);position:sticky;top:0;background:var(--bg);z-index:30}
+    .main{flex:1;display:flex;flex-direction:column;width:100%;max-width:100%}
+
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 18px;border-radius:11px;border:1px solid transparent;font-size:14px;font-weight:600;transition:.15s;white-space:nowrap;text-decoration:none}
+    .btn-pri{background:var(--pri);color:var(--pri-t)} .btn-pri:hover{opacity:.88}
+    .btn-sec{background:var(--card);border-color:var(--brd)} .btn-sec:hover{background:var(--sub)}
+    .btn-ghost{background:none;color:var(--mut)} .btn-ghost:hover{background:var(--sub);color:var(--txt)}
+    .btn-lg{padding:13px 26px;font-size:15px} .btn-sm{padding:7px 12px;font-size:13px;border-radius:8px} .btn-full{width:100%}
+    .icon-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--brd);background:var(--card);color:var(--txt);display:inline-flex;align-items:center;justify-content:center;padding:0}
+    .icon-btn:hover{background:var(--hov)}
+
+    /* Home */
+    .home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:44px 20px;max-width:780px;width:100%;margin:auto}
+    .home h1{margin:0 0 14px;font-size:clamp(28px,4.2vw,42px);line-height:1.25}
+    .home p{margin:0 0 28px;color:var(--mut);max-width:540px}
+    .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+    .grid-3{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:44px;text-align:right}
+    .feat{border:1px solid var(--brd);border-radius:12px;padding:16px;background:var(--card)}
+    .feat small{color:var(--mut);font-weight:700} .feat h4{margin:6px 0 4px;font-size:14.5px} .feat p{margin:0;font-size:13px}
+
+    .tabs{display:inline-flex;background:var(--sub);padding:3px;border-radius:10px;border:1px solid var(--brd);gap:2px}
+    .tab{border:none;background:none;color:var(--mut);padding:6px 13px;border-radius:7px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+    .tab.act{background:var(--card);color:var(--txt);box-shadow:var(--sh)}
+    .inp{width:100%;padding:12px 14px;border-radius:11px;border:1px solid var(--brd);background:var(--bg);outline:none;font-size:16px}
+    .inp:focus{border-color:var(--txt)}
+    .pill{padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--sub);color:var(--mut)}
+    .pill.ok{background:var(--ok-bg);color:var(--ok)}
+
+    /* Wizard */
+    .wiz{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+    .wiz-top{padding:16px 24px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .prog{flex:1;max-width:380px;text-align:center}
+    .segs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+    .segs span{height:4px;border-radius:99px;background:var(--brd)} .segs span.on{background:var(--txt)}
+    .wiz-body{flex:1;display:flex;align-items:center;justify-content:center;padding:32px 16px}
+    .wiz-card{width:100%;max-width:600px;background:var(--card);border:1px solid var(--brd);border-radius:20px;padding:36px 32px;box-shadow:var(--sh)}
+    .wiz-card h1{margin:10px 0 8px;font-size:clamp(22px,3vw,27px)}
+    .drop{border:1.5px dashed var(--brd);background:var(--sub);border-radius:14px;padding:24px;text-align:center;cursor:pointer}
+    .drop.over,.drop:hover{border-color:var(--txt);background:var(--hov)}
+    .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px;margin-top:14px}
+    .th{border:1px solid var(--brd);border-radius:10px;overflow:hidden;background:var(--bg)}
+    .th-img{position:relative;height:98px} .th-img img{width:100%;height:100%;object-fit:cover}
+    .th-tag{position:absolute;top:6px;right:6px;background:rgba(17,17,17,.85);color:#fff;font-size:11px;padding:2px 7px;border-radius:99px}
+    .th-act{display:flex;gap:4px;padding:6px;border-top:1px solid var(--brd)}
+    .th-act button{flex:1;border:none;background:var(--sub);border-radius:6px;padding:4px;font-size:12px}
+    .rev{background:var(--sub);border:1px solid var(--brd);border-radius:12px;padding:14px;margin-bottom:12px}
+    .wiz-foot{display:flex;justify-content:space-between;align-items:center;margin-top:24px}
+    .err{color:var(--err);font-size:13px;margin-top:8px}
+
+    /* Build */
+    .build{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .build-card{width:100%;max-width:500px;background:var(--card);border:1px solid var(--brd);border-radius:22px;padding:34px 28px;text-align:center;box-shadow:var(--sh)}
+    .bar{height:6px;background:var(--sub);border-radius:99px;overflow:hidden;margin:18px 0 8px}
+    .bar div{height:100%;background:var(--txt);transition:width .4s ease}
+    .build-meta{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mut)}
+    .stages{list-style:none;margin:18px 0 0;padding:0;text-align:right;display:flex;flex-direction:column;gap:8px}
+    .stage{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:var(--mut);font-size:14px}
+    .stage.act{background:var(--sub);color:var(--txt);font-weight:600}
+    .stage.done{color:var(--txt)}
+    .ind{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--brd);display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+    .stage.act .ind{border-color:var(--txt);border-top-color:transparent;animation:spin .8s linear infinite}
+    .stage.done .ind{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .ai-note{margin-top:18px;padding:12px 14px;border-radius:12px;background:var(--sub);border:1px solid var(--brd);text-align:right;font-size:13px;color:var(--mut);line-height:1.65}
+    .ai-note b{color:var(--txt);display:block;margin-bottom:2px;font-size:13.5px}
+    .build-err{margin-top:18px;padding:14px;border-radius:12px;background:var(--sub);border:1px solid var(--err);text-align:right}
+
+    /* Result / Realistic Browser Preview */
+    .res{display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--sub)}
+    .res.fs .res-bar{display:none}
+    .res.fs .stage-wrap{padding:0}
+    .res.fs .frame:not(.mob){max-width:100%;border-radius:0;border:none}
+    .res-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:11px 18px;background:var(--card);border-bottom:1px solid var(--brd)}
+    .stage-wrap{flex:1;min-height:0;padding:18px;display:flex;justify-content:center;align-items:stretch;overflow:auto}
+    .frame{width:100%;max-width:1220px;height:100%;background:var(--card);border:1px solid var(--brd);border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.10);overflow:hidden;display:flex;flex-direction:column;transition:width .3s ease,border-radius .3s ease}
+    [data-theme="dark"] .frame{box-shadow:0 18px 46px rgba(0,0,0,.45)}
+
+    .br-chrome{background:var(--br-top);border-bottom:1px solid var(--brd);flex-shrink:0;user-select:none}
+    .br-tabs{display:flex;align-items:flex-end;justify-content:space-between;padding:8px 14px 0;gap:12px}
+    .br-dots{display:flex;align-items:center;gap:7px;padding-bottom:9px;flex-shrink:0}
+    .br-dots span{width:11px;height:11px;border-radius:50%;display:inline-block}
+    .br-dots span:nth-child(1){background:#FF5F56}
+    .br-dots span:nth-child(2){background:#FFBD2E}
+    .br-dots span:nth-child(3){background:#27C93F}
+    .br-tab{flex:1;max-width:260px;min-width:130px;background:var(--br-tab);border:1px solid var(--brd);border-bottom:none;border-radius:10px 10px 0 0;padding:6px 12px;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--txt);margin-bottom:-1px}
+    .br-tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .br-nav{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--br-tab)}
+    .br-btn{width:30px;height:30px;border-radius:8px;border:1px solid transparent;background:none;color:var(--mut);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:.15s}
+    .br-btn:hover{background:var(--hov);color:var(--txt)}
+    .br-url{flex:1;min-width:0;height:32px;background:var(--br-url);border:1px solid var(--brd);border-radius:99px;padding:0 12px;display:flex;align-items:center;gap:7px;font:12.5px 'Inter',sans-serif;color:var(--mut);direction:ltr}
+    .br-url .lock{color:var(--ok);display:inline-flex;flex-shrink:0}
+    .br-url .u-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--txt);opacity:.85}
+
+    .frame.mob{width:390px;max-width:100%;height:min(760px,100%);margin:auto;border-radius:40px;border:9px solid #1d1e22;box-shadow:0 22px 50px rgba(0,0,0,.22)}
+    .mob-notch{display:none;background:var(--br-tab);padding:10px 18px 6px;align-items:center;justify-content:space-between;font:600 11px 'Inter',sans-serif;color:var(--txt);border-bottom:1px solid var(--brd)}
+    .mob-island{width:84px;height:20px;background:#111;border-radius:99px;margin:0 auto}
+    .mob-home-ind{display:none;background:var(--br-tab);padding:8px 0 7px;justify-content:center;border-top:1px solid var(--brd)}
+    .mob-home-ind span{width:110px;height:4px;border-radius:99px;background:var(--mut);opacity:.45}
+    .frame.mob .br-tabs{display:none}
+    .frame.mob .mob-notch{display:flex}
+    .frame.mob .mob-home-ind{display:flex}
+    .frame.mob .br-nav{padding:6px 10px}
+
+    iframe{flex:1;width:100%;min-height:0;border:none;background:#fff}
+
+    /* Modals & Toast */
+    .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);z-index:90;display:flex;align-items:center;justify-content:center;padding:18px}
+    .modal{width:100%;max-width:450px;background:var(--card);border:1px solid var(--brd);border-radius:16px;padding:22px;box-shadow:var(--sh);max-height:90dvh;overflow-y:auto}
+    .dl-box{background:var(--sub);border:1px solid var(--brd);border-radius:12px;padding:12px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .dl-acts{display:flex;flex-direction:column;gap:8px}
+    .dl-code{width:100%;min-height:110px;margin-top:10px;padding:10px;border-radius:10px;border:1px solid var(--brd);background:var(--sub);font:12px monospace;direction:ltr}
+    .toast{position:fixed;bottom:20px;left:20px;z-index:100;background:var(--txt);color:var(--bg);padding:10px 15px;border-radius:10px;font-size:13.5px}
+    .fade{animation:fade .22s ease} @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+    @media(max-width:920px){
+      .side{position:fixed;right:0;top:0;transform:translateX(100%);visibility:hidden;pointer-events:none}
+      .side.open{transform:none;visibility:visible;pointer-events:auto}
+      .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35} .backdrop[hidden]{display:none}
+      .mob-bar{display:flex}
+    }
+    @media(max-width:700px){.grid-3{grid-template-columns:1fr}.wiz-card{padding:24px 18px}.stage-wrap{padding:10px}}
+  </style>
+</head>
+<body>
+  <div id="app" class="shell">
+    <aside id="side" class="side"></aside>
+    <div id="bd" class="backdrop" hidden></div>
+    <div class="main-wrap">
+      <header class="mob-bar">
+        <button id="m-open" class="icon-btn" type="button" aria-label="القائمة">☰</button>
+        <div id="m-brand"></div>
+        <button id="m-theme" class="icon-btn" type="button" aria-label="تبديل المظهر"></button>
+      </header>
+      <main id="main" class="main"></main>
+    </div>
+  </div>
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+
+  <script>
+    const AI_ENDPOINT = 'https://pixora-api.ghyasr849.workers.dev';
+
+    const KEY = 'pixora_v1';
+    const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } })();
+
+    const S = {
+      theme: saved.theme || 'light',
+      route: 'home', step: 1, err: '',
+      vp: 'desktop', fs: false, sideOpen: false,
+      buildErr: '', buildPct: 14, buildIdx: 0, buildSecs: 0,
+      draft: { name: '', images: [], prompt: '' },
+      currentProj: null
+    };
+
+    const save = () => {
+      try { localStorage.setItem(KEY, JSON.stringify({ theme: S.theme })); } catch {}
+    };
+    save();
+
+    const esc = (s='') => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const slug = (s='site') => s.trim().toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/gi,'-').replace(/^-|-$/g,'') || 'pixora-site';
+    const toast = (msg) => {
+      const r = document.getElementById('toast-root'), d = document.createElement('div');
+      d.className = 'toast'; d.textContent = msg; r.appendChild(d); setTimeout(() => d.remove(), 2600);
+    };
+
+    const themeIcon = () => S.theme === 'dark'
+      ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`
+      : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
+    let logoUid = 0;
+    const logoSvg = (lg=false, sz='') => {
+      const id = ++logoUid;
+      const dark = S.theme === 'dark';
+      const mainCol = dark ? '#FFFFFF' : '#111111';
+      const foldA = dark ? '#E6E8EB' : '#585C64';
+      const foldB = dark ? '#A6ABB3' : '#2E3138';
+      const armEnd = dark ? '#ECEDEF' : '#24272C';
+      const style = sz ? `style="width:${sz}px;height:${sz}px"` : '';
+      return `
+      <span class="logo-mark ${lg?'lg':''}" ${style}>
+        <svg viewBox="255 225 505 550" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="px-f-${id}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${foldA}"/>
+              <stop offset="100%" stop-color="${foldB}"/>
+            </linearGradient>
+            <linearGradient id="px-a-${id}" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="${mainCol}"/>
+              <stop offset="72%" stop-color="${mainCol}"/>
+              <stop offset="100%" stop-color="${armEnd}"/>
+            </linearGradient>
+          </defs>
+          <path d="M353 333 L483 259 Q502 248 521 259 L709 367 Q724 376 724 387 L447 387 Z" fill="${mainCol}"/>
+          <path d="M598 387 L724 387 L724 494 Q724 512 708 521 L608 465 L608 401 Q608 387 598 387 Z" fill="url(#px-f-${id})"/>
+          <path d="M608 465 L708 521 L453 660 L453 564 Q453 553 464 546 Z" fill="url(#px-a-${id})"/>
+          <path d="M294 507 Q294 493 307 486 L441 415 Q453 409 465 415 L548 460 L294 616 Z" fill="${mainCol}"/>
+          <path d="M294 660 Q294 649 304 643 L428 567 L428 674 L294 752 Z" fill="${mainCol}"/>
+        </svg>
+      </span>`;
+    };
+
+    const readImg = (file) => new Promise((res, rej) => {
+      if (!['image/jpeg','image/png','image/webp'].includes(file.type)) return rej('يدعم JPG وPNG وWEBP فقط');
+      const fr = new FileReader();
+      fr.onload = e => {
+        const im = new Image();
+        im.onload = () => {
+          const max = 800, k = Math.min(1, max/im.width, max/im.height);
+          const c = document.createElement('canvas');
+          c.width = Math.round(im.width*k); c.height = Math.round(im.height*k);
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          res({ name: file.name, dataUrl: c.toDataURL('image/webp', .75) });
+        };
+        im.src = e.target.result;
+      };
+      fr.readAsDataURL(file);
+    });
+
+    const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    let exportState = { urls: [], html: '', filename: '', viewUrl: '' };
+    const clearExportUrls = () => {
+      exportState.urls.forEach(u => { try { URL.revokeObjectURL(u); } catch {} });
+      exportState.urls = [];
+      exportState.viewUrl = '';
+    };
+
+    const triggerBlobDownload = (html, filename) => {
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', filename);
+      link.rel = 'noopener';
+      link.style.position = 'fixed';
+      link.style.left = '-9999px';
+      document.body.appendChild(link);
+      link.click();
+      setTimeout(() => {
+        if (link.parentNode) link.parentNode.removeChild(link);
+        URL.revokeObjectURL(url);
+      }, 15000);
+    };
+
+    async function handleProjectDownload(proj) {
+      clearExportUrls();
+      const html = proj.generatedHtml || '';
+      if (!html) return toast('لا يوجد كود جاهز للتنزيل');
+      const filename = `${slug(proj.name)}.html`;
+      exportState.html = html;
+      exportState.filename = filename;
+
+      if ('showSaveFilePicker' in window && window.self === window.top) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: filename,
+            types: [{ description: 'HTML Website', accept: { 'text/html': ['.html'] } }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(html);
+          await writable.close();
+          toast('تم حفظ ملف الموقع على جهازك!');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      if (!isIOS()) {
+        try { triggerBlobDownload(html, filename); } catch {}
+      }
+
+      const blobUrl = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+      exportState.urls.push(blobUrl);
+      exportState.viewUrl = blobUrl;
+
+      const kb = Math.max(1, Math.round(new Blob([html]).size / 1024));
+      const hasShare = typeof navigator.share === 'function';
+
+      modal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <b>تنزيل ملف المشروع</b>
+          <button class="icon-btn" data-act="m-x">✕</button>
+        </div>
+        <div class="dl-box">
+          <div style="min-width:0">
+            <div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(filename)}</div>
+            <div style="font-size:12px;color:var(--mut)">ملف موقع كامل • ${kb} KB</div>
+          </div>
+          <span class="pill ok">جاهز</span>
+        </div>
+        <div class="dl-acts">
+          <a class="btn btn-pri btn-full" href="${blobUrl}" download="${esc(filename)}">تنزيل الملف إلى جهازك (.html)</a>
+          ${hasShare ? `<button class="btn btn-sec btn-full" data-act="dl-share">حفظ في الملفات / مشاركة</button>` : ''}
+          <button class="btn btn-sec btn-full" data-act="dl-open">فتح الموقع في صفحة مستقلة</button>
+          <button class="btn btn-ghost btn-full" data-act="dl-copy">نسخ كود HTML الكامل</button>
+        </div>
+        <div id="dl-fallback-wrap"></div>
+      `);
+    }
+
+    function renderSide() {
+      document.getElementById('side').innerHTML = `
+        <div class="side-top">
+          <button class="brand" data-act="nav" data-to="home">${logoSvg()}<span>PIXORA</span></button>
+          <button class="icon-btn" data-act="theme" title="تبديل المظهر">${themeIcon()}</button>
+        </div>
+        <div class="side-pad"><button class="btn btn-pri btn-full" data-act="new">+ إنشاء موقع جديد</button></div>
+        <nav class="nav">
+          <button class="nav-btn ${S.route==='home'?'act':''}" data-act="nav" data-to="home">الصفحة الرئيسية</button>
+        </nav>
+        <div class="side-foot">
+          <button class="nav-btn" data-act="settings">الإعدادات</button>
+        </div>`;
+    }
+
+    const views = {
+      home: () => `
+        <section class="home fade">
+          <div style="margin-bottom:20px">${logoSvg(true)}</div>
+          <h1>حوّل أفكارك إلى مواقع إلكترونية</h1>
+          <p>ارفع صور التصاميم التي تريدها واكتب فكرة موقعك، لتقوم PIXORA ببناء موقع إلكتروني كامل دون الحاجة إلى البرمجة.</p>
+          <div class="row">
+            <button class="btn btn-pri btn-lg" data-act="new">+ إنشاء موقع جديد</button>
+          </div>
+          <div class="grid-3">
+            <div class="feat"><small>01</small><h4>اسم الموقع</h4><p>ابدأ بتسمية موقعك في خطوات متتابعة واضحة.</p></div>
+            <div class="feat"><small>02</small><h4>صور الصفحات</h4><p>كل صورة ترفعها تمثل صفحة مستقلة من موقعك.</p></div>
+            <div class="feat"><small>03</small><h4>الوصف والمعاينة</h4><p>صف الفكرة، ابدأ البناء، ثم عاين وحمّل المشروع.</p></div>
+          </div>
+        </section>`,
+
+      wizard: () => {
+        const segs = [1,2,3,4].map(n => `<span class="${n<=S.step?'on':''}"></span>`).join('');
+        let body = '';
+        if (S.step===1) body = `
+          <span class="pill">الخطوة 1 من 4</span>
+          <h1>ماذا تريد أن تسمي موقعك؟</h1>
+          <p style="color:var(--mut)">أدخل اسمًا يعبر عن مشروعك أو علامتك التجارية.</p>
+          <input id="w-name" class="inp" placeholder="مثال: متجر سدرة..." value="${esc(S.draft.name)}" autofocus />
+          ${S.err?`<div class="err">${S.err}</div>`:''}
+          <div class="wiz-foot"><button class="btn btn-ghost" data-act="nav" data-to="home">إلغاء</button><button class="btn btn-pri btn-lg" data-act="w-next">التالي</button></div>`;
+        else if (S.step===2) body = `
+          <span class="pill">الخطوة 2 من 4</span>
+          <h1>أرنا كيف تريد أن يبدو موقعك.</h1>
+          <p style="color:var(--mut)">كل صورة ترفعها تمثل صفحة من صفحات الموقع (JPG / PNG / WEBP — حتى 4 صور).</p>
+          <div id="drop" class="drop"><b>اضغط لرفع الصور أو اسحبها هنا</b><div style="font-size:12.5px;color:var(--mut);margin-top:4px">يمكنك رفع عدة صور</div></div>
+          <input id="f-add" type="file" accept=".jpg,.jpeg,.png,.webp" multiple hidden />
+          <input id="f-rep" type="file" accept=".jpg,.jpeg,.png,.webp" hidden />
+          ${S.draft.images.length?`<div class="thumbs">${S.draft.images.map((im,i)=>`
+            <div class="th"><div class="th-img"><img src="${im.dataUrl}"><span class="th-tag">صفحة ${i+1}</span></div>
+            <div class="th-act"><button data-act="rep" data-i="${i}">استبدال</button><button data-act="del" data-i="${i}" style="color:var(--err)">حذف</button></div></div>`).join('')}</div>
+            ${S.draft.images.length<4?`<button class="btn btn-sec btn-sm" style="margin-top:12px" data-act="add-more">+ إضافة صور أخرى</button>`:''}`:''}
+          ${S.err?`<div class="err">${S.err}</div>`:''}
+          <div class="wiz-foot"><button class="btn btn-sec" data-act="w-prev">رجوع</button><button class="btn btn-pri btn-lg" data-act="w-next">التالي</button></div>`;
+        else if (S.step===3) body = `
+          <span class="pill">الخطوة 3 من 4</span>
+          <h1>أخبرنا عن فكرتك.</h1>
+          <p style="color:var(--mut)">اكتب وصفًا يشرح فكرة الموقع، الأقسام، والوظائف المطلوبة.</p>
+          <textarea id="w-prompt" class="inp" style="min-height:150px" placeholder="مثال: موقع لشركة تقنية يعرض الخدمات والأعمال مع نموذج تواصل...">${esc(S.draft.prompt)}</textarea>
+          <div style="font-size:12.5px;color:var(--mut);margin-top:8px">إرشاد: وضّح نوع النشاط، الجمهور المستهدف، وأهم الأزرار أو النماذج.</div>
+          ${S.err?`<div class="err">${S.err}</div>`:''}
+          <div class="wiz-foot"><button class="btn btn-sec" data-act="w-prev">رجوع</button><button class="btn btn-pri btn-lg" data-act="w-next">التالي</button></div>`;
+        else body = `
+          <span class="pill">الخطوة 4 من 4</span>
+          <h1>مراجعة المشروع</h1>
+          <div class="rev"><small style="color:var(--mut)">اسم الموقع</small><div style="font-weight:700">${esc(S.draft.name)}</div></div>
+          <div class="rev"><small style="color:var(--mut)">الصور (${S.draft.images.length} صفحات)</small>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${S.draft.images.map(im=>`<img src="${im.dataUrl}" style="width:72px;height:54px;object-fit:cover;border-radius:7px;border:1px solid var(--brd)">`).join('')}</div></div>
+          <div class="rev"><small style="color:var(--mut)">وصف الفكرة</small><div style="font-size:14px">${esc(S.draft.prompt)}</div></div>
+          <div class="wiz-foot"><button class="btn btn-sec" data-act="w-prev">رجوع</button><button class="btn btn-pri btn-lg" data-act="build">ابدأ بناء موقعي</button></div>`;
+
+        return `
+          <div class="wiz">
+            <header class="wiz-top">
+              <button class="brand" data-act="nav" data-to="home">${logoSvg()}<span>PIXORA</span></button>
+              <div class="prog"><small style="color:var(--mut)">الخطوة ${S.step} من 4</small><div class="segs">${segs}</div></div>
+              <button class="btn btn-ghost btn-sm" data-act="nav" data-to="home">خروج</button>
+            </header>
+            <div class="wiz-body"><div class="wiz-card fade">${body}</div></div>
+          </div>`;
+      },
+
+      build: () => {
+        const st = [
+          'تحليل الصور المرفوعة.',
+          'فهم فكرة الموقع والأقسام.',
+          'تخطيط التصميم والصفحات.',
+          'كتابة الأكواد بالذكاء الاصطناعي...',
+          'مراجعة وتنسيق الموقع.',
+          'تجهيز المعاينة النهائية.'
+        ];
+        return `
+          <div class="build fade">
+            <div class="build-card">
+              <div style="display:inline-flex;margin-bottom:14px">${logoSvg(true)}</div>
+              <h1 style="margin:0 0 6px;font-size:23px">نعمل على بناء موقعك.</h1>
+              <div style="color:var(--mut);font-size:14px">${esc(S.draft.name)}</div>
+              <div class="bar"><div id="b-fill" style="width:${S.buildPct}%"></div></div>
+              <div class="build-meta">
+                <span id="b-pct">${S.buildPct}%</span>
+                <span id="b-time">الوقت المنقضي: ${S.buildSecs} ث</span>
+              </div>
+              <ul class="stages">${st.map((t,i)=>`<li class="stage ${i<S.buildIdx?'done':i===S.buildIdx?'act':''}"><span class="ind">${i<S.buildIdx?'✓':(i===S.buildIdx?'':i+1)}</span><span>${t}</span></li>`).join('')}</ul>
+              ${S.buildErr ? `
+                <div class="build-err">
+                  <div style="color:var(--err);font-weight:700;font-size:13.5px;margin-bottom:6px">تعذر إكمال البناء</div>
+                  <div style="font-size:13px;color:var(--mut);margin-bottom:12px">${esc(S.buildErr)}</div>
+                  <div style="display:flex;gap:8px;justify-content:flex-end">
+                    <button class="btn btn-sec btn-sm" data-act="back-wiz">تعديل البيانات</button>
+                    <button class="btn btn-pri btn-sm" data-act="build">إعادة المحاولة</button>
+                  </div>
+                </div>` : `
+                <div class="ai-note">
+                  <b>⏳ الذكاء الاصطناعي يكتب موقعك الآن...</b>
+                  قد يطول البناء قليلاً (من 10 إلى 45 ثانية تقريباً) لأن النموذج يقرأ الصور ويكتب جميع أكواد HTML وCSS وJS بالكامل. يرجى البقاء في هذه الصفحة.
+                </div>`}
+            </div>
+          </div>`;
+      },
+
+      result: () => {
+        const p = S.currentProj;
+        if (!p) return views.home();
+        const siteUrl = `https://${slug(p.name)}.pixora.site`;
+        return `
+          <div class="res ${S.fs?'fs':''} fade">
+            <header class="res-bar">
+              <div style="display:flex;align-items:center;gap:10px">
+                <button class="btn btn-sec btn-sm" data-act="nav" data-to="home">العودة إلى الرئيسية</button>
+                <div><b style="font-size:15px">${esc(p.name)}</b><div style="font-size:12px;color:var(--mut)">تم البناء بالذكاء الاصطناعي</div></div>
+              </div>
+              <div class="tabs">
+                <button class="tab ${S.vp==='desktop'?'act':''}" data-act="vp" data-v="desktop">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                  <span>كمبيوتر</span>
+                </button>
+                <button class="tab ${S.vp==='mobile'?'act':''}" data-act="vp" data-v="mobile">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+                  <span>جوال</span>
+                </button>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-sec btn-sm" data-act="edit-proj">تعديل الموقع</button>
+                <button class="btn btn-pri btn-sm" data-act="dl">تنزيل المشروع</button>
+              </div>
+            </header>
+            <div class="stage-wrap">
+              <div class="frame ${S.vp==='mobile'?'mob':''}">
+                <div class="br-chrome">
+                  <div class="mob-notch">
+                    <span>9:41</span>
+                    <div class="mob-island"></div>
+                    <span>5G</span>
+                  </div>
+                  <div class="br-tabs">
+                    <div class="br-tab">
+                      ${logoSvg(false, 16)}
+                      <span>${esc(p.name)}</span>
+                    </div>
+                    <div class="br-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                  </div>
+                  <div class="br-nav">
+                    <button class="br-btn" data-act="b-reload" title="تحديث المعاينة">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                    </button>
+                    <div class="br-url">
+                      <span class="lock" title="اتصال آمن">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      </span>
+                      <span class="u-txt">${esc(siteUrl)}</span>
+                    </div>
+                    <button class="br-btn" data-act="b-fs" title="${S.fs?'إنهاء ملء الشاشة':'ملء الشاشة'}">
+                      ${S.fs
+                        ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>`
+                        : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`}
+                    </button>
+                  </div>
+                </div>
+                <iframe id="pv-frame" sandbox="allow-scripts allow-forms" srcdoc="${esc(p.generatedHtml)}"></iframe>
+                <div class="mob-home-ind"><span></span></div>
+              </div>
+            </div>
+          </div>`;
+      }
+    };
+
+    let bTimer = null, tTimer = null, buildCtrl = null, repIdx = null;
+    function stopBuildTimers() {
+      clearInterval(bTimer);
+      clearInterval(tTimer);
+    }
+
+    function updateBuildProgress(idx) {
+      S.buildIdx = idx;
+      S.buildPct = Math.min(95, Math.round(((idx + 1) / 6) * 100));
+      const f = document.getElementById('b-fill'), t = document.getElementById('b-pct');
+      if (f) f.style.width = S.buildPct + '%';
+      if (t) t.textContent = S.buildPct + '%';
+      document.querySelectorAll('.stage').forEach((li, k) => {
+        li.className = 'stage' + (k < idx ? ' done' : k === idx ? ' act' : '');
+        li.querySelector('.ind').textContent = k < idx ? '✓' : (k === idx ? '' : k + 1);
+      });
+    }
+
+    async function runBuild() {
+      stopBuildTimers();
+      if (buildCtrl) buildCtrl.abort();
+      buildCtrl = new AbortController();
+      S.buildErr = '';
+      S.buildIdx = 0;
+      S.buildPct = 14;
+      S.buildSecs = 0;
+
+      tTimer = setInterval(() => {
+        S.buildSecs++;
+        const el = document.getElementById('b-time');
+        if (el) el.textContent = `الوقت المنقضي: ${S.buildSecs} ث`;
+      }, 1000);
+
+      let step = 0;
+      bTimer = setInterval(() => {
+        if (step < 3) { step++; updateBuildProgress(step); }
+      }, 2200);
+
+      try {
+        const res = await fetch(AI_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: buildCtrl.signal,
+          body: JSON.stringify({
+            name: S.draft.name,
+            prompt: S.draft.prompt,
+            images: S.draft.images
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        stopBuildTimers();
+
+        if (!res.ok || !data.html) {
+          throw new Error(data.error || `فشل الاتصال بالخادم (${res.status})`);
+        }
+
+        updateBuildProgress(4);
+        await new Promise(r => setTimeout(r, 350));
+        updateBuildProgress(5);
+        await new Promise(r => setTimeout(r, 350));
+
+        S.currentProj = {
+          name: S.draft.name,
+          prompt: S.draft.prompt,
+          images: [...S.draft.images],
+          generatedHtml: data.html
+        };
+        S.route = 'result';
+        S.fs = false;
+        render();
+        toast('تم بناء موقعك بنجاح!');
+      } catch (err) {
+        stopBuildTimers();
+        if (err && err.name === 'AbortError') return;
+        S.buildErr = err?.message || 'حدث خطأ أثناء الاتصال بالذكاء الاصطناعي.';
+        render();
+      }
+    }
+
+    function render() {
+      document.documentElement.setAttribute('data-theme', S.theme);
+      document.getElementById('m-theme').innerHTML = themeIcon();
+      document.getElementById('m-brand').innerHTML = `<span class="brand">${logoSvg()}<span>PIXORA</span></span>`;
+      const imm = ['wizard','build','result'].includes(S.route);
+      document.getElementById('app').className = 'shell' + (imm?' imm':'');
+      document.getElementById('side').className = 'side' + (S.sideOpen?' open':'');
+      document.getElementById('bd').hidden = !S.sideOpen;
+      if (!imm) renderSide();
+      document.getElementById('main').innerHTML = views[S.route]();
+
+      if (S.route==='wizard') {
+        const wn = document.getElementById('w-name'), wp = document.getElementById('w-prompt');
+        if (wn) wn.oninput = e => { S.draft.name = e.target.value; S.err=''; };
+        if (wp) wp.oninput = e => { S.draft.prompt = e.target.value; S.err=''; };
+        const drop = document.getElementById('drop'), fa = document.getElementById('f-add'), fr = document.getElementById('f-rep');
+        if (drop && fa) {
+          const addFiles = async fs => {
+            for (const f of fs) {
+              if (S.draft.images.length >= 4) { toast('الحد الأقصى 4 صور'); break; }
+              try { S.draft.images.push(await readImg(f)); } catch(e) { toast(e); }
+            }
+            S.err=''; render();
+          };
+          drop.onclick = () => fa.click();
+          drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+          drop.ondragleave = () => drop.classList.remove('over');
+          drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); addFiles(e.dataTransfer.files); };
+          fa.onchange = e => addFiles(e.target.files);
+        }
+        if (fr) fr.onchange = async e => {
+          if (!e.target.files[0] || repIdx===null) return;
+          try { S.draft.images[repIdx] = await readImg(e.target.files[0]); render(); } catch(err) { toast(err); }
+          repIdx = null;
+        };
+      }
+    }
+
+    const modal = (html) => document.getElementById('modal-root').innerHTML = `<div class="modal-bg" data-act="m-bg"><div class="modal fade">${html}</div></div>`;
+    const closeM = () => { clearExportUrls(); document.getElementById('modal-root').innerHTML = ''; };
+
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const a = b.dataset.act;
+      if (a==='nav') { stopBuildTimers(); if (buildCtrl) buildCtrl.abort(); S.route=b.dataset.to; S.fs=false; S.sideOpen=false; render(); }
+      else if (a==='theme') { S.theme = S.theme==='light'?'dark':'light'; save(); render(); if (document.getElementById('m-set')) b.textContent=S.theme==='dark'?'فاتح':'داكن'; }
+      else if (a==='new') { S.draft={name:'',images:[],prompt:''}; S.step=1; S.err=''; S.route='wizard'; S.sideOpen=false; render(); }
+      else if (a==='w-next') {
+        if (S.step===1 && !S.draft.name.trim()) S.err='يرجى إدخال اسم الموقع.';
+        else if (S.step===2 && !S.draft.images.length) S.err='يرجى رفع صورة واحدة على الأقل.';
+        else if (S.step===3 && S.draft.prompt.trim().length<8) S.err='يرجى كتابة وصف واضح لفكرة الموقع.';
+        else { S.err=''; S.step=Math.min(4, S.step+1); }
+        render();
+      }
+      else if (a==='w-prev') { S.err=''; S.step=Math.max(1, S.step-1); render(); }
+      else if (a==='add-more') document.getElementById('f-add')?.click();
+      else if (a==='del') { S.draft.images.splice(+b.dataset.i,1); render(); }
+      else if (a==='rep') { repIdx=+b.dataset.i; document.getElementById('f-rep')?.click(); }
+      else if (a==='build') { S.route='build'; S.buildErr=''; render(); runBuild(); }
+      else if (a==='back-wiz') { stopBuildTimers(); S.step=4; S.route='wizard'; render(); }
+      else if (a==='vp') { S.vp=b.dataset.v; render(); }
+      else if (a==='b-fs') { S.fs=!S.fs; render(); }
+      else if (a==='b-reload') {
+        const f = document.getElementById('pv-frame'), p = S.currentProj;
+        if (f && p) { f.srcdoc = p.generatedHtml; toast('تم تحديث المعاينة'); }
+      }
+      else if (a==='dl') {
+        const p = S.currentProj; if (!p) return;
+        handleProjectDownload(p);
+      }
+      else if (a==='dl-open') {
+        const w = window.open(exportState.viewUrl, '_blank');
+        if (!w) toast('المتصفح منع فتح نافذة جديدة، استخدم زر الحفظ أو النسخ');
+      }
+      else if (a==='dl-share') {
+        const html = exportState.html, name = exportState.filename;
+        if (!navigator.share) { toast('المشاركة غير مدعومة في هذا المتصفح'); return; }
+        (async () => {
+          try {
+            const file = new File([html], name, { type: 'text/html' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: name });
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+          try {
+            await navigator.share({ title: name, text: html });
+          } catch (err) {
+            if (!err || err.name !== 'AbortError') toast('تعذرت المشاركة، استخدم زر نسخ الكود');
+          }
+        })();
+      }
+      else if (a==='dl-copy') {
+        const text = exportState.html;
+        const showFallbackBox = () => {
+          const w = document.getElementById('dl-fallback-wrap');
+          if (w) w.innerHTML = `<textarea id="dl-ta" class="dl-code" readonly></textarea>`;
+          const ta = document.getElementById('dl-ta');
+          if (ta) { ta.value = text; ta.focus(); ta.select(); }
+        };
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(text).then(() => toast('تم نسخ كود HTML بنجاح')).catch(() => { fallbackCopy(text); showFallbackBox(); });
+        } else { fallbackCopy(text); showFallbackBox(); }
+      }
+      else if (a==='settings') modal(`
+        <div id="m-set" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><b>الإعدادات</b><button class="icon-btn" data-act="m-x">✕</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--brd)"><span>المظهر</span><button class="btn btn-sec btn-sm" data-act="theme">${S.theme==='dark'?'فاتح':'داكن'}</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0"><span>إعادة تعيين الإعدادات</span><button class="btn btn-sec btn-sm" style="color:var(--err)" data-act="reset">إعادة تعيين</button></div>`);
+      else if (a==='edit-proj') {
+        const p = S.currentProj; if (!p) return;
+        modal(`
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><b>تعديل الموقع</b><button class="icon-btn" data-act="m-x">✕</button></div>
+          <input id="ep-n" class="inp" style="margin-bottom:10px" value="${esc(p.name)}" />
+          <textarea id="ep-p" class="inp" style="min-height:100px;margin-bottom:14px">${esc(p.prompt)}</textarea>
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" data-act="ep-wiz">تعديل الصور في المعالج</button>
+            <div style="display:flex;gap:8px"><button class="btn btn-sec" data-act="m-x">إلغاء</button><button class="btn btn-pri" data-act="ep-rebuild">إعادة البناء بالـ AI</button></div>
+          </div>`);
+      }
+      else if (a==='ep-rebuild') {
+        const p = S.currentProj; if (!p) return;
+        S.draft = {
+          name: document.getElementById('ep-n').value.trim() || p.name,
+          prompt: document.getElementById('ep-p').value.trim() || p.prompt,
+          images: [...(p.images || [])]
+        };
+        closeM(); S.route='build'; S.buildErr=''; render(); runBuild();
+      }
+      else if (a==='ep-wiz') {
+        const p = S.currentProj; if (!p) return;
+        S.draft={name:p.name,images:[...(p.images||[])],prompt:p.prompt};
+        S.step=1; S.route='wizard'; closeM(); render();
+      }
+      else if (a==='reset') { localStorage.removeItem(KEY); location.reload(); }
+      else if (a==='m-x' || (a==='m-bg' && e.target===b)) closeM();
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); toast('تم نسخ كود HTML بنجاح'); }
+      catch { toast('حدد الكود بالأسفل لنسخه'); }
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById('m-open').onclick = () => { S.sideOpen=true; render(); };
+    document.getElementById('bd').onclick = () => { S.sideOpen=false; render(); };
+    document.getElementById('m-theme').onclick = () => { S.theme=S.theme==='light'?'dark':'light'; save(); render(); };
+    render();
+  </script>
+</body>
+</html>
